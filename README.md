@@ -1,121 +1,121 @@
-# 🌐 NMS Enterprise System（网络管理系统）
+# 🌐 NMS Enterprise System (Network Management System)
 
-企业级生产标准的**网络管理系统 (NMS)**，采用彻底的前后端分离与模块化架构。现已完成：
+Enterprise-grade production-standard **Network Management System (NMS)** with complete front-end and back-end separation and modular architecture. Currently completed:
 
-- ✅ **IPAM 模块**：IP 地址管理（IPv4 / IPv6 双栈，根前缀 CRUD + L1/L2 子网拆分/合并）
-- ✅ **System 模块**：用户 & 用户组权限管理，JWT 认证，首次登录强制改密
-- ✅ **Devices 模块**：设备台账管理（Site → PoP → Device 三层结构，角色、厂商、全操作审计日志）
-
----
-
-## ✨ 核心特性
-
-| 特性 | 说明 |
-|------|------|
-| 🔐 **JWT 认证** | Bearer Token 保护全部 API，Access Token 有效期用户自定义（默认 24 h） |
-| 🔒 **首次登录强制改密** | 默认账号 `admin/admin`，登录后必须立即修改，后端双重拦截 |
-| 🔄 **Token 静默刷新** | Access Token 到期前 5 分钟自动换取新 Token 对（Token 旋转），无感知续期 |
-| 👥 **细粒度权限** | `admin` 组拥有完整管理权；其他组仅限自助改密 |
-| 🛡️ **严格 CIDR 校验** | Go `net/netip` 深度拦截含主机位的非标准地址 |
-| ⚡ **O(N) 树形重组** | 内存级一次遍历将扁平数据还原为 Root→L1→L2 嵌套树 |
-| 🧩 **业务约束** | 严禁单独删除 L1/L2 子网；仅允许通过 Split/Merge 生成与重组 |
-| 📦 **安全级联删除** | 删除根前缀时，同一事务 + FOR UPDATE 行锁彻底清理所有衍生子网 |
-| 🖧 **双栈 IP 管理** | 设备同时支持 IPv4 + IPv6 管理地址，至少填一项，全局唯一约束 |
-| 🗂️ **三层物理层级** | Site → PoP → Device；PoP 名称在 Site 内唯一（DB 复合索引），变更 PoP 所属 Site 时级联更新所有关联设备 |
-| 📊 **状态台账** | 设备状态枚举：Active / Offline / Maintenance / Planned，Tag 高亮显示 |
-| 📋 **操作审计日志** | Devices 模块全部写操作自动记录，支持按操作者/动作/资源类型分页检索及按保留天数清理 |
-| 🪵 **生产级日志** | `slog + lumberjack` 结构化 JSON 日志，按大小/天数自动轮转 |
-| 🧱 **模块化前缀** | `ipam_` / `sys_` / `device_` 表前缀，安全共存于 `nms_db` 统一数据库 |
+- ✅ **IPAM Module**: IP Address Management (IPv4/IPv6 dual-stack, root prefix CRUD + L1/L2 subnet split/merge)
+- ✅ **System Module**: User & user group permission management, JWT authentication, mandatory password change on first login
+- ✅ **Devices Module**: Device inventory management (Site → PoP → Device three-layer structure, roles, vendors, comprehensive operation audit logs)
 
 ---
 
-## 📋 前置环境依赖（本地开发）
+## ✨ Core Features
 
-| 依赖 | 版本 | 说明 |
-|------|------|------|
-| **Go** | ≥ 1.22 | 后端编译，本地开发需要 |
-| **Node.js** | ≥ 22 LTS | 前端编译，npm 随附 |
-| **MySQL** | ≥ 8.0 | 生产/开发数据库 |
-| **Git** | 最新版 | 代码管理与 push |
-| **Nginx** | ≥ 1.18 | 生产部署：前端静态托管 + API 反代 |
-
-> 💡 **仅需发布不需本地调试时**：只需安装 Git，推送代码后 GitHub Actions 自动完成编译。
+| Feature | Description |
+|---------|-------------|
+| 🔐 **JWT Authentication** | Bearer Token protection for all APIs; Access Token validity period customizable by user (default 24 h) |
+| 🔒 **Mandatory Password Change on First Login** | Default account `admin/admin`; must be changed immediately after login; dual-layer backend interception |
+| 🔄 **Silent Token Refresh** | Automatic token pair exchange 5 minutes before Access Token expiration (Token rotation) for seamless experience |
+| 👥 **Fine-grained Permissions** | `admin` group has complete management rights; other groups limited to self-service password change |
+| 🛡️ **Strict CIDR Validation** | Go `net/netip` deep interception of non-standard addresses containing host bits |
+| ⚡ **O(N) Tree Restructuring** | Single in-memory traversal to restore flat data into Root→L1→L2 nested tree |
+| 🧩 **Business Constraints** | Prohibited from deleting L1/L2 subnets independently; generation and restructuring only through Split/Merge |
+| 📦 **Secure Cascade Deletion** | Deleting root prefix triggers comprehensive cleanup of all derived subnets within same transaction with row locks |
+| 🖧 **Dual-stack IP Management** | Devices support simultaneous IPv4 + IPv6 management addresses; at least one required; global uniqueness constraint |
+| 🗂️ **Three-layer Physical Hierarchy** | Site → PoP → Device; PoP name unique within Site (DB composite index); PoP site change cascades updates to all associated devices |
+| 📊 **Status Inventory** | Device status enumeration: Active/Offline/Maintenance/Planned; Tag highlighting |
+| 📋 **Operation Audit Logs** | All write operations in Devices module auto-recorded; supports pagination by operator/action/resource type and cleanup by retention days |
+| 🪵 **Production-grade Logging** | `slog + lumberjack` structured JSON logs with automatic rotation by size/day |
+| 🧱 **Modular Prefix** | `ipam_` / `sys_` / `device_` table prefixes safely coexist in unified `nms_db` database |
 
 ---
 
-## 📂 完整目录结构
+## 📋 Prerequisites (Local Development)
+
+| Dependency | Version | Description |
+|------------|---------|-------------|
+| **Go** | ≥ 1.22 | Backend compilation; required for local development |
+| **Node.js** | ≥ 22 LTS | Frontend compilation; npm included |
+| **MySQL** | ≥ 8.0 | Production/development database |
+| **Git** | Latest | Code management and push |
+| **Nginx** | ≥ 1.18 | Production deployment: frontend static hosting + API reverse proxy |
+
+> 💡 **For releases without local debugging**: Only Git needed; push code to GitHub, Actions automatically compiles.
+
+---
+
+## 📂 Complete Directory Structure
 
 ```text
 NMS/
 ├── README.md
 ├── .github/
 │   └── workflows/
-│       └── release.yml                # CI：打 v* tag 自动编译并发布 Release
+│       └── release.yml                # CI: Auto-compile and release on v* tag
 │
-├── backend/                           # Go 后端
+├── backend/                           # Go backend
 │   ├── go.mod / go.sum
-│   ├── config.example.yaml            # 配置模板（部署时复制为 config.yaml）
-│   ├── main.go                        # 服务入口：配置/DB/迁移/Seed/路由
+│   ├── config.example.yaml            # Config template (copy to config.yaml on deployment)
+│   ├── main.go                        # Service entry: config/DB/migration/seed/routes
 │   ├── core/
-│   │   └── ipam_calc.go               # 纯算法：CIDR 校验、拆分、合并
+│   │   └── ipam_calc.go               # Pure algorithm: CIDR validation, split, merge
 │   ├── models/
-│   │   ├── ipam_models.go             # IPAM 数据模型
-│   │   ├── device_models.go           # Devices 数据模型（Site/PoP/Role/Vendor/Device/AuditLog）
-│   │   └── sys_models.go              # System 数据模型（sys_groups, sys_users）
+│   │   ├── ipam_models.go             # IPAM data models
+│   │   ├── device_models.go           # Devices data models (Site/PoP/Role/Vendor/Device/AuditLog)
+│   │   └── sys_models.go              # System data models (sys_groups, sys_users)
 │   ├── middleware/
-│   │   └── auth.go                    # JWT 认证中间件 + AdminRequired
+│   │   └── auth.go                    # JWT auth middleware + AdminRequired
 │   └── controllers/
-│       ├── ipam_api.go                # IPAM REST API（受 JWT 保护）
-│       ├── device_api.go              # Devices REST API（Sites/PoPs/Roles/Vendors/Devices/Audit）
-│       ├── auth_api.go                # 登录 / 改密 / 当前用户
-│       ├── system_api.go              # 用户 & 用户组 CRUD（仅管理员）
-│       └── seed.go                    # 数据库初始化（幂等写入默认 admin）
+│       ├── ipam_api.go                # IPAM REST API (JWT protected)
+│       ├── device_api.go              # Devices REST API (Sites/PoPs/Roles/Vendors/Devices/Audit)
+│       ├── auth_api.go                # Login / password change / current user
+│       ├── system_api.go              # User & group CRUD (admin only)
+│       └── seed.go                    # Database initialization (idempotent default admin write)
 │
-└── frontend/                          # React + TypeScript 前端
+└── frontend/                          # React + TypeScript frontend
     ├── package.json
     ├── vite.config.ts
     └── src/
         ├── api/
-        │   ├── client.ts              # 共享 Axios 实例（自动携带 Token + 401 处理）
-        │   ├── auth.ts                # 登录 / 改密 API
+        │   ├── client.ts              # Shared Axios instance (auto Token + 401 handling)
+        │   ├── auth.ts                # Login / password change API
         │   ├── ipam.ts                # IPAM API
         │   ├── device.ts              # Devices API
-        │   └── system.ts              # 用户 / 用户组 API
+        │   └── system.ts              # User / group API
         ├── types/
-        │   ├── auth.ts                # AuthUser、LoginResp 等
-        │   ├── ipam.ts                # RootPrefix、SubnetNode 等
-        │   ├── device.ts              # DeviceSite、DevicePoP、Device 等
-        │   └── system.ts              # SysUser、SysGroup 等
+        │   ├── auth.ts                # AuthUser, LoginResp, etc.
+        │   ├── ipam.ts                # RootPrefix, SubnetNode, etc.
+        │   ├── device.ts              # DeviceSite, DevicePoP, Device, etc.
+        │   └── system.ts              # SysUser, SysGroup, etc.
         ├── i18n/
-        │   └── translations.ts        # 全局 EN/ZH 双语翻译键值（含 Devices 模块）
+        │   └── translations.ts        # Global EN/ZH bilingual translation keys (Devices module included)
         ├── contexts/
-        │   └── AuthContext.tsx        # 全局认证状态（localStorage 持久化）
+        │   └── AuthContext.tsx        # Global auth state (localStorage persistence)
         ├── components/
         │   └── ChangePasswordModal.tsx
         ├── layouts/
-        │   └── MainLayout.tsx         # 侧边栏（含 Devices / System 菜单）+ 顶栏
+        │   └── MainLayout.tsx         # Sidebar (Devices/System menu) + top bar
         └── pages/
             ├── Login/
             ├── IPAM/
             ├── Devices/
-            │   ├── index.tsx                  # 5 标签页容器（tab key 版本控制，切换强制刷新）
+            │   ├── index.tsx                  # 5 tabs container (tab key versioning, forced refresh on switch)
             │   └── components/
-            │       ├── TabDeviceList.tsx       # 设备列表（服务端分页/筛选/CRUD Modal）
-            │       ├── TabSites.tsx            # 站点表 + 内嵌 PoP 管理 Drawer
-            │       ├── TabRoles.tsx            # 角色 CRUD
-            │       ├── TabVendors.tsx          # 厂商 CRUD
-            │       └── TabDeviceAuditLog.tsx   # 审计日志（分页/筛选/清理）
+            │       ├── TabDeviceList.tsx       # Device list (server-side pagination/filter/CRUD Modal)
+            │       ├── TabSites.tsx            # Sites table + embedded PoP management Drawer
+            │       ├── TabRoles.tsx            # Roles CRUD
+            │       ├── TabVendors.tsx          # Vendors CRUD
+            │       └── TabDeviceAuditLog.tsx   # Audit logs (pagination/filter/cleanup)
             └── System/
                 ├── User/
                 ├── Group/
-                └── Settings/                   # 安全设置（Tab：防护配置 / 锁定列表）
+                └── Settings/                   # Security settings (Tab: protection config / lockout list)
 ```
 
 ---
 
-## 🚀 生产部署指南（Debian 12/13 · Ubuntu 24/26）
+## 🚀 Production Deployment Guide (Debian 12/13 · Ubuntu 24/26)
 
-### 1. 准备 MySQL 数据库
+### 1. Prepare MySQL Database
 
 ```bash
 sudo apt update && sudo apt install -y default-mysql-server
@@ -129,9 +129,9 @@ FLUSH PRIVILEGES;
 EOF
 ```
 
-### 2. 部署后端二进制
+### 2. Deploy Backend Binary
 
-从 [GitHub Releases](../../releases) 下载 `nms-server`，上传到服务器：
+Download `nms-server` from [GitHub Releases](../../releases), upload to server:
 
 ```bash
 sudo mkdir -p /opt/nms/backend && cd /opt/nms/backend
@@ -141,7 +141,7 @@ cp config.example.yaml config.yaml
 nano config.yaml
 ```
 
-**`config.yaml` 完整示例：**
+**Complete `config.yaml` example:**
 
 ```yaml
 server:
@@ -151,41 +151,41 @@ database:
   host: "127.0.0.1"
   port: 3306
   user: "nms_user"
-  password: "StrongPassword123!"   # ← 替换为真实密码
+  password: "StrongPassword123!"   # ← Replace with actual password
   dbname: "nms_db"
-  # 连接池（可省略）
-  max_open_conns: 25               # 最大并发连接数
-  max_idle_conns: 10               # 最大空闲连接数
-  conn_max_lifetime_minutes: 60    # 连接最长存活（须小于 MySQL wait_timeout）
-  conn_max_idle_time_minutes: 10   # 空闲连接最长保留
+  # Connection pool (optional)
+  max_open_conns: 25               # Maximum concurrent connections
+  max_idle_conns: 10               # Maximum idle connections
+  conn_max_lifetime_minutes: 60    # Connection max lifetime (must be less than MySQL wait_timeout)
+  conn_max_idle_time_minutes: 10   # Max idle connection retention
 
 jwt:
-  # ⚠️ 必须替换为随机字符串（至少 32 位），切勿泄露
+  # ⚠️ Must replace with random string (at least 32 chars); never expose
   secret: "REPLACE_WITH_RANDOM_SECRET_AT_LEAST_32_CHARS"
-  # Refresh Token 有效期（天）
+  # Refresh Token validity period (days)
   refresh_token_days: 7
 
-# 审计日志保留（可省略，默认 180 天；0 = 永久保留）
+# Audit log retention (optional, default 180 days; 0 = permanent)
 audit:
   max_age_days: 180
 
-# 日志（整个 log 块可省略，省略时使用下列默认值）
+# Logging (entire log block optional; omitting uses defaults below)
 log:
-  dir: "logs"          # 日志目录，支持绝对路径（如 /var/log/nms）
-  max_age_days: 30     # 保留最近 N 天，0 = 不限制
-  max_backups: 30      # 最多保留 N 个旧文件，0 = 不限制
-  compress: true       # gzip 压缩历史日志
+  dir: "logs"          # Log directory; supports absolute paths (e.g., /var/log/nms)
+  max_age_days: 30     # Keep last N days; 0 = unlimited
+  max_backups: 30      # Keep max N old files; 0 = unlimited
+  compress: true       # gzip compress history logs
   level: "info"        # debug | info | warn | error
-  format: "json"       # json（适合 ELK/Loki） | text（适合直接 grep）
-  stdout: false        # 同时输出到标准输出（Docker / journald 推荐开启）
-  access_log: true     # HTTP 访问日志；Nginx/LB 层已采集时可关闭
+  format: "json"       # json (for ELK/Loki) | text (for direct grep)
+  stdout: false        # Also output to stdout (Docker/journald recommended to enable)
+  access_log: true     # HTTP access logs; disable if Nginx/LB already collects
 ```
 
-> **服务首次启动会自动建表并写入默认账号 `admin/admin`（MustChangePassword=true）。**
+> **On first start, service automatically creates tables and writes default account `admin/admin` (MustChangePassword=true).**
 >
-> 日志按天轮转，文件名格式 `nms-server-2026-06-11.log`，历史文件自动压缩为 `.log.gz` 并按保留策略清理。
+> Logs rotate daily; filename format `nms-server-2026-06-11.log`; historical files auto-compressed to `.log.gz` and cleaned per retention policy.
 
-### 3. 配置 systemd 服务常驻
+### 3. Configure systemd Service for Persistence
 
 ```bash
 sudo tee /etc/systemd/system/nms-backend.service <<'EOF'
@@ -212,7 +212,7 @@ sudo systemctl enable --now nms-backend
 sudo systemctl status nms-backend
 ```
 
-### 4. 部署前端 + Nginx
+### 4. Deploy Frontend + Nginx
 
 ```bash
 sudo apt install -y nginx
@@ -220,13 +220,13 @@ sudo mkdir -p /var/www/nms && cd /var/www/nms
 sudo tar -zxvf /path/to/dist.tar.gz
 ```
 
-**步骤 A — HTTP 基础配置：**
+**Step A — HTTP Basic Configuration:**
 
 ```bash
 sudo tee /etc/nginx/sites-available/nms <<'EOF'
 server {
     listen 80;
-    server_name 你的服务器IP或域名;
+    server_name your_server_ip_or_domain;
 
     location / {
         root /var/www/nms/dist;
@@ -248,197 +248,197 @@ sudo ln -sf /etc/nginx/sites-available/nms /etc/nginx/sites-enabled/
 sudo nginx -t && sudo systemctl reload nginx
 ```
 
-**步骤 B — 升级 HTTPS（推荐生产必选，需要已绑定域名）：**
+**Step B — Upgrade to HTTPS (recommended; production must-have; requires domain bound):**
 
 ```bash
 sudo apt install -y certbot python3-certbot-nginx
 sudo certbot --nginx -d your-domain.com
 ```
 
-Certbot 会自动申请 Let's Encrypt 证书、注入 SSL 配置并添加 HTTP → HTTPS 重定向。证书每 90 天自动续期（`sudo certbot renew --dry-run` 可验证）。
+Certbot automatically requests Let's Encrypt certificate, injects SSL config, and adds HTTP → HTTPS redirect. Certificate auto-renews every 90 days (verify with `sudo certbot renew --dry-run`).
 
 ---
 
-## 🛠️ 本地开发指南
+## 🛠️ Local Development Guide
 
-### 后端
+### Backend
 
 ```bash
 cd backend
 go mod tidy
 cp config.example.yaml config.yaml
-# 编辑 config.yaml 填入本地数据库连接和 JWT secret
-go run main.go        # 监听 :8080，自动建表 + 写入默认 admin
+# Edit config.yaml with local database connection and JWT secret
+go run main.go        # Listens on :8080; auto-creates tables + default admin
 ```
 
-### 前端
+### Frontend
 
 ```bash
 cd frontend
 npm install
-npm run dev           # 监听 :5173，/api 请求自动代理到 :8080
+npm run dev           # Listens on :5173; /api requests auto-proxied to :8080
 ```
 
-访问 http://localhost:5173，使用 `admin` / `admin` 登录，首次登录会强制修改密码。
+Visit http://localhost:5173, login with `admin` / `admin`, first login triggers forced password change.
 
 ---
 
-## 👤 用户与权限
+## 👤 Users & Permissions
 
-| 角色 | 默认账号 | 权限 |
-|------|---------|------|
-| **管理员（admin 组）** | `admin` / `admin` | 查看全部内容；创建/编辑/删除所有用户；重置任意用户密码；管理用户组 |
-| **普通用户（其他组）** | 由管理员创建 | 查看 IPAM / Devices 数据；仅可自助修改自己的密码（需提供旧密码） |
+| Role | Default Account | Permissions |
+|------|-----------------|-------------|
+| **Administrator (admin group)** | `admin` / `admin` | View all content; create/edit/delete all users; reset any user password; manage user groups |
+| **Regular User (other groups)** | Created by admin | View IPAM/Devices data; self-service password change only (requires old password) |
 
-**首次登录流程：**
-1. 用 `admin` / `admin` 登录 → 后端签发 `must_change_password=true` 的 Token 对
-2. 前端检测到标志 → 显示强制改密页面（无法跳过）
-3. 输入旧密码 `admin` + 新密码（≥ 8 位）→ 修改成功
-4. 后端签发新 Token 对（`must_change_password=false`）→ 自动进入系统
+**First Login Flow:**
+1. Login with `admin` / `admin` → Backend issues Token pair with `must_change_password=true`
+2. Frontend detects flag → Shows mandatory password change page (no skip)
+3. Enter old password `admin` + new password (≥ 8 chars) → Success
+4. Backend issues new Token pair (`must_change_password=false`) → Auto-enter system
 
-**Token 静默刷新机制：**
-- **Access Token** 有效期：用户自定义（1–720 小时），默认 **24 小时**
-- **Refresh Token** 有效期：服务器配置（`refresh_token_days`），默认 **7 天**
-- 前端在 Access Token 到期前 **5 分钟**自动调用 `/auth/refresh`，无感知换取新 Token 对（Token 旋转）
-- 用户可在右上角菜单 → **会话时长设置** 中调整 Access Token 有效期
+**Silent Token Refresh Mechanism:**
+- **Access Token** validity: User-customizable (1–720 hours), default **24 hours**
+- **Refresh Token** validity: Server-configured (`refresh_token_days`), default **7 days**
+- Frontend auto-calls `/auth/refresh` 5 minutes before Access Token expiration, seamlessly exchanges new Token pair (Token rotation)
+- Users can adjust Access Token validity in top-right menu → **Session Duration Settings**
 
-**登录防爆破（可在 系统 → 安全设置 中配置）：**
-- 同一「用户名 + IP」在统计窗口内登录失败达到阈值后临时锁定，锁定期间直接返回 429
-- 默认：5 分钟窗口内失败 5 次 → 锁定 15 分钟；阈值、窗口、时长均可由管理员在界面调整
-- 用户不存在与密码错误同样计数，避免通过响应差异枚举用户名
-- 安全设置页内置**锁定列表**：实时查看被锁定的「用户名 + IP」及剩余时长，支持搜索、单条/批量手动解除
-- 锁定状态保存在内存中：服务重启即清零（不会出现重启后误锁）；多实例部署时各实例独立计数
-
----
-
-## 🗂️ API 接口速查
-
-### 认证接口（Base: `/api/v1/auth`）
-
-`/login` 和 `/refresh` 无需 JWT，其余需要 Bearer Token。
-
-| 方法 | 路径 | 说明 |
-|------|------|------|
-| `POST` | `/login` | 登录，返回 access_token + refresh_token + expires_at + user |
-| `POST` | `/refresh` | 用 Refresh Token 静默换取新 Token 对（Token 旋转） |
-| `GET` | `/me` | 获取当前登录用户信息 |
-| `POST` | `/change-password` | 自助改密（需提供旧密码），返回新 Token 对 |
-| `PUT` | `/settings` | 更新当前用户的会话令牌有效期（1–720 小时） |
-
-### IPAM 接口（Base: `/api/v1/ipam`，全部需要 JWT）
-
-| 方法 | 路径 | 说明 |
-|------|------|------|
-| `POST` | `/root-prefixes` | 创建根前缀（严格 CIDR 校验） |
-| `GET` | `/root-prefixes` | 获取所有根前缀 |
-| `PUT` | `/root-prefixes/:id` | 更新根前缀（仅 Group / Type） |
-| `DELETE` | `/root-prefixes/:id` | 删除根前缀（事务级联清理所有子网） |
-| `GET` | `/root-prefixes/:id/tree` | 获取 L1→L2 完整层级树 |
-| `POST` | `/split` | 拆分/重新拆分子网 |
-| `POST` | `/merge` | 合并子网（2ⁿ 校验 + Re-parenting） |
-
-### Devices 接口（Base: `/api/v1/devices`，全部需要 JWT）
-
-**设备**
-
-| 方法 | 路径 | 说明 |
-|------|------|------|
-| `GET` | `/` | 服务端分页查询设备（`?page=&page_size=&hostname=&ip=&ipv6=&status=&site_id=&pop_id=&role_id=&vendor_id=`，按 IP 数值排序，无 IP 设备置末），返回 `{total, items, page, page_size}` |
-| `POST` | `/` | 创建设备（IPv4 / IPv6 至少填一项；Status 默认 active） |
-| `PUT` | `/:id` | 更新设备（同上约束；IP/Hostname 重复返回友好提示） |
-| `DELETE` | `/:id` | 删除设备（硬删除；审计日志保留） |
-
-**站点（Sites）**
-
-| 方法 | 路径 | 说明 |
-|------|------|------|
-| `GET` | `/sites` | 获取全部站点（含 `pop_count` 字段，LEFT JOIN 聚合） |
-| `POST` | `/sites` | 创建站点（名称全局唯一） |
-| `PUT` | `/sites/:id` | 更新站点（名称重复返回友好提示） |
-| `DELETE` | `/sites/:id` | 删除站点（站点下有 PoP 时拒绝，返回 PoP 数量提示） |
-
-**PoP 节点（PoPs）**
-
-| 方法 | 路径 | 说明 |
-|------|------|------|
-| `GET` | `/pops` | 获取全部 PoP（可选 `?site_id=N` 过滤） |
-| `POST` | `/pops` | 创建 PoP（名称在同 Site 内唯一，复合索引保护） |
-| `PUT` | `/pops/:id` | 更新 PoP（变更 Site 时级联更新所有关联设备的 site_id） |
-| `DELETE` | `/pops/:id` | 删除 PoP（关联设备的 pop_id 置 NULL，不删设备） |
-
-**角色（Roles）**
-
-| 方法 | 路径 | 说明 |
-|------|------|------|
-| `GET` | `/roles` | 获取全部角色 |
-| `POST` | `/roles` | 创建角色（名称全局唯一） |
-| `PUT` | `/roles/:id` | 更新角色 |
-| `DELETE` | `/roles/:id` | 删除角色（关联设备的 role_id 置 NULL） |
-
-**厂商（Vendors）**
-
-| 方法 | 路径 | 说明 |
-|------|------|------|
-| `GET` | `/vendors` | 获取全部厂商 |
-| `POST` | `/vendors` | 创建厂商（名称全局唯一） |
-| `PUT` | `/vendors/:id` | 更新厂商 |
-| `DELETE` | `/vendors/:id` | 删除厂商（关联设备的 vendor_id 置 NULL） |
-
-**审计日志（Audit Log）**
-
-| 方法 | 路径 | 说明 |
-|------|------|------|
-| `GET` | `/audit-logs` | 分页查询审计日志（`?page=&page_size=&username=&action=&resource_type=`） |
-| `DELETE` | `/audit-logs` | 清理日志（`?days=N`，保留最近 N 天，最小 1 天） |
-
-### System 接口（Base: `/api/v1/system`，全部需要 JWT + 管理员权限）
-
-| 方法 | 路径 | 说明 |
-|------|------|------|
-| `GET` | `/users` | 用户列表 |
-| `POST` | `/users` | 创建用户（初始密码 + 首次强制改密） |
-| `PUT` | `/users/:id` | 修改用户分组 / 重置密码 |
-| `DELETE` | `/users/:id` | 删除用户（不能删最后一个管理员） |
-| `GET` | `/groups` | 用户组列表 |
-| `POST` | `/groups` | 创建用户组 |
-| `PUT` | `/groups/:id` | 修改用户组（名称 / 权限） |
-| `DELETE` | `/groups/:id` | 删除用户组（组内有用户时拒绝） |
-| `GET` | `/settings/security` | 读取登录安全配置（防爆破阈值） |
-| `PUT` | `/settings/security` | 更新登录安全配置（开关 / 失败次数 / 窗口 / 锁定时长） |
-| `GET` | `/security/lockouts` | 锁定列表，服务端分页（`?page=&page_size=&q=`，q 模糊匹配用户名/IP），返回 `{total, items, page, page_size}` |
-| `POST` | `/security/lockouts/unlock` | 手动解除锁定（`{keys: [...]}`，支持单条/批量） |
-
-### 健康检查
-
-| 方法 | 路径 | 说明 |
-|------|------|------|
-| `GET` | `/api/health` | 存活 + 数据库连通性检测（无需认证）；DB 故障时返回 503 `{"status":"degraded"}` |
+**Login Brute-force Protection (configurable in System → Security Settings):**
+- Same "username + IP" locked temporarily after reaching failure threshold within statistics window; 429 returned during lockout
+- Default: 5 failures in 5-minute window → 15-minute lockout; all parameters admin-adjustable via UI
+- Non-existent user vs. wrong password counted equally to prevent enumeration via response diff
+- Security Settings page includes **Lockout List**: real-time view of locked "username + IP" and remaining duration, search/single/batch manual unlock support
+- Lockout state in-memory: cleared on service restart (no false lock post-restart); multi-instance deployments have independent per-instance counts
 
 ---
 
-## 🧩 模块化架构
+## 🗂️ API Quick Reference
 
-所有模块共享 `nms_db` 数据库，通过**表名前缀**隔离命名空间：
+### Authentication Endpoints (Base: `/api/v1/auth`)
 
-| 模块 | 表前缀 | 数据表 | 状态 |
-|------|--------|--------|------|
-| **IPAM** | `ipam_` | `ipam_root_prefixes`, `ipam_subnets`, `ipam_groups`, `ipam_types`, `ipam_vrfs`, `ipam_audit_logs` | ✅ 已完成 |
-| **System** | `sys_` | `sys_groups`, `sys_users`, `sys_refresh_tokens`, `sys_settings` | ✅ 已完成 |
-| **Devices** | `device_` | `device_sites`, `device_pops`, `device_roles`, `device_vendors`, `devices`, `device_audit_logs` | ✅ 已完成 |
-| 网络拓扑 | `topo_` | — | 🔜 规划中 |
+`/login` and `/refresh` require no JWT; others require Bearer Token.
 
-### Devices 模块数据关系
+| Method | Path | Description |
+|--------|------|-------------|
+| `POST` | `/login` | Login; returns access_token + refresh_token + expires_at + user |
+| `POST` | `/refresh` | Silent token pair exchange via Refresh Token (Token rotation) |
+| `GET` | `/me` | Get current user info |
+| `POST` | `/change-password` | Self-service password change (requires old password); returns new Token pair |
+| `PUT` | `/settings` | Update current user's session token validity (1–720 hours) |
+
+### IPAM Endpoints (Base: `/api/v1/ipam`; all require JWT)
+
+| Method | Path | Description |
+|--------|------|-------------|
+| `POST` | `/root-prefixes` | Create root prefix (strict CIDR validation) |
+| `GET` | `/root-prefixes` | Get all root prefixes |
+| `PUT` | `/root-prefixes/:id` | Update root prefix (Group/Type only) |
+| `DELETE` | `/root-prefixes/:id` | Delete root prefix (transactional cascade cleanup of all subnets) |
+| `GET` | `/root-prefixes/:id/tree` | Get complete L1→L2 hierarchy tree |
+| `POST` | `/split` | Split/re-split subnet |
+| `POST` | `/merge` | Merge subnets (2ⁿ validation + Re-parenting) |
+
+### Devices Endpoints (Base: `/api/v1/devices`; all require JWT)
+
+**Devices**
+
+| Method | Path | Description |
+|--------|------|-------------|
+| `GET` | `/` | Server-side paginated device query (`?page=&page_size=&hostname=&ip=&ipv6=&status=&site_id=&pop_id=&role_id=&vendor_id=`; sorted by IP numeric value; no-IP devices last); returns `{total, items[...]}` |
+| `POST` | `/` | Create device (IPv4/IPv6 at least one; Status default active) |
+| `PUT` | `/:id` | Update device (same constraints; duplicate IP/Hostname returns friendly message) |
+| `DELETE` | `/:id` | Delete device (hard delete; audit logs retained) |
+
+**Sites**
+
+| Method | Path | Description |
+|--------|------|-------------|
+| `GET` | `/sites` | Get all sites (includes `pop_count` field; LEFT JOIN aggregation) |
+| `POST` | `/sites` | Create site (name globally unique) |
+| `PUT` | `/sites/:id` | Update site (duplicate name returns friendly message) |
+| `DELETE` | `/sites/:id` | Delete site (rejected if site has PoPs; PoP count returned) |
+
+**PoP Nodes**
+
+| Method | Path | Description |
+|--------|------|-------------|
+| `GET` | `/pops` | Get all PoPs (optional `?site_id=N` filter) |
+| `POST` | `/pops` | Create PoP (name unique within Site; composite index protection) |
+| `PUT` | `/pops/:id` | Update PoP (site change cascades to all associated device site_ids) |
+| `DELETE` | `/pops/:id` | Delete PoP (associated device pop_ids set NULL; devices retained) |
+
+**Roles**
+
+| Method | Path | Description |
+|--------|------|-------------|
+| `GET` | `/roles` | Get all roles |
+| `POST` | `/roles` | Create role (name globally unique) |
+| `PUT` | `/roles/:id` | Update role |
+| `DELETE` | `/roles/:id` | Delete role (associated device role_ids set NULL) |
+
+**Vendors**
+
+| Method | Path | Description |
+|--------|------|-------------|
+| `GET` | `/vendors` | Get all vendors |
+| `POST` | `/vendors` | Create vendor (name globally unique) |
+| `PUT` | `/vendors/:id` | Update vendor |
+| `DELETE` | `/vendors/:id` | Delete vendor (associated device vendor_ids set NULL) |
+
+**Audit Logs**
+
+| Method | Path | Description |
+|--------|------|-------------|
+| `GET` | `/audit-logs` | Paginated audit log query (`?page=&page_size=&username=&action=&resource_type=`) |
+| `DELETE` | `/audit-logs` | Clean logs (`?days=N`; retain last N days; minimum 1 day) |
+
+### System Endpoints (Base: `/api/v1/system`; all require JWT + admin)
+
+| Method | Path | Description |
+|--------|------|-------------|
+| `GET` | `/users` | User list |
+| `POST` | `/users` | Create user (initial password + first-login mandatory change) |
+| `PUT` | `/users/:id` | Modify user group / reset password |
+| `DELETE` | `/users/:id` | Delete user (cannot delete last admin) |
+| `GET` | `/groups` | User group list |
+| `POST` | `/groups` | Create user group |
+| `PUT` | `/groups/:id` | Modify group (name/permissions) |
+| `DELETE` | `/groups/:id` | Delete group (rejected if group has users) |
+| `GET` | `/settings/security` | Read login security config (brute-force thresholds) |
+| `PUT` | `/settings/security` | Update login security config (toggle/failure count/window/lockout duration) |
+| `GET` | `/security/lockouts` | Lockout list; server-side paginated (`?page=&page_size=&q=`; q fuzzy-matches username/IP); returns `{total, items, page, page_size}` |
+| `POST` | `/security/lockouts/unlock` | Manual unlock (`{keys: [...]}`; single/batch support) |
+
+### Health Check
+
+| Method | Path | Description |
+|--------|------|-------------|
+| `GET` | `/api/health` | Liveness + database connectivity check (no auth); returns 503 `{"status":"degraded"}` on DB failure |
+
+---
+
+## 🧩 Modular Architecture
+
+All modules share `nms_db` database; namespace isolation via **table prefixes**:
+
+| Module | Prefix | Data Tables | Status |
+|--------|--------|-------------|--------|
+| **IPAM** | `ipam_` | `ipam_root_prefixes`, `ipam_subnets`, `ipam_groups`, `ipam_types`, `ipam_vrfs`, `ipam_audit_logs` | ✅ Complete |
+| **System** | `sys_` | `sys_groups`, `sys_users`, `sys_refresh_tokens`, `sys_settings` | ✅ Complete |
+| **Devices** | `device_` | `device_sites`, `device_pops`, `device_roles`, `device_vendors`, `devices`, `device_audit_logs` | ✅ Complete |
+| Network Topology | `topo_` | — | 🔜 Planned |
+
+### Devices Module Data Relationships
 
 ```
-DeviceSite (站点)
-  └── DevicePoP (PoP 节点，复合唯一索引 site_id+name)
-        └── Device (设备，IPv4/IPv6 管理地址，Status，Role，Vendor)
+DeviceSite (Site)
+  └── DevicePoP (PoP node; composite unique index site_id+name)
+        └── Device (Device; IPv4/IPv6 management address, Status, Role, Vendor)
 ```
 
-- **删除站点**：须先清除该站点下所有 PoP，否则拒绝（友好提示 PoP 数量）
-- **删除 PoP**：关联设备的 `pop_id` 置 NULL，设备本身保留
-- **PoP 迁站**：变更 PoP 的 `site_id` 时，数据库事务内同步更新所有属于该 PoP 的设备的 `site_id`
-- **删除角色/厂商**：关联设备的外键置 NULL，设备本身保留
+- **Delete Site**: Must clear all PoPs under site first; rejected if PoPs exist (PoP count returned)
+- **Delete PoP**: Associated device `pop_id` set NULL; device itself retained
+- **PoP Site Migration**: Changing PoP `site_id` cascades `site_id` update to all associated devices within same transaction
+- **Delete Role/Vendor**: Associated device foreign keys set NULL; device itself retained
 
 ---
 
